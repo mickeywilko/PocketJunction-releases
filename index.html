@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update your PocketJunction</title>
+<!-- ESP Web Tools: installs firmware over USB from Chrome or Edge (Web Serial). Pinned to a major version. -->
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  /* Styled like pocketjunction.com, and so like the handheld: its black case round the page, and the
+     game's own panel and buttons inside. The fonts are bundled here, under the SIL Open Font
+     License (see assets/OFL-*.txt). */
+  @font-face { font-family: "Pixelify Sans"; font-weight: 400 700; font-display: swap; src: url(assets/PixelifySans.woff2) format("woff2"); }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(assets/AtkinsonHyperlegible-400.woff2) format("woff2"); }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(assets/AtkinsonHyperlegible-700.woff2) format("woff2"); }
+  :root {
+    --case: #141318; --case-line: #34313D; --panel: #F8F8F0; --line: #181420; --ink: #181420;
+    --dim: #565068; --slate: #686080; --lavender: #9890B0; --green: #289858; --green-dark: #1C7442;
+    --red: #D83A3A; --pixel: "Pixelify Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font: 17px/1.55 "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink); background: radial-gradient(90% 60% at 50% 0%, #2B2833 0%, var(--case) 65%) fixed var(--case);
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    max-width: 680px; margin: 0 auto; padding: 18px 16px 0;
+  }
+  header img { width: 168px; height: auto; display: block; image-rendering: pixelated; }
+  header a.site { font: 600 16px var(--pixel); color: #E6E3EE; text-decoration: none; border-bottom: 3px solid transparent; padding: 4px 0; }
+  header a.site:hover { border-bottom-color: var(--green); color: #fff; }
+  .intro { max-width: 680px; margin: 0 auto; padding: 26px 16px 22px; color: #BDB8CC; }
+  h1 { font: 600 clamp(28px, 6vw, 38px)/1.1 var(--pixel); color: var(--panel); margin: 0 0 8px; letter-spacing: .01em; }
+  .build { font-family: var(--pixel); color: #6FD39A; margin: 0; }
+  main {
+    max-width: 680px; margin: 0 auto 28px; background: var(--panel); border: 3px solid var(--line);
+    border-radius: 20px; padding: 28px 26px 22px; box-shadow: 0 5px 0 #000;
+  }
+  @media (min-width: 712px) { main { width: calc(100% - 32px); } }
+  @media (max-width: 711px) { main { margin-inline: 12px; padding: 22px 18px 18px; } }
+  ol { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  ol > li { counter-increment: step; position: relative; padding: 0 0 24px 58px; }
+  ol > li::before {
+    content: counter(step); position: absolute; left: 0; top: -2px; width: 42px; height: 42px;
+    border-radius: 11px; background: var(--slate); color: #fff; font: 600 21px var(--pixel);
+    border: 3px solid var(--line); box-shadow: inset 0 3px 0 rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol > li h2 { margin: 2px 0 6px; font: 600 22px/1.15 var(--pixel); }
+  ol > li p { margin: 0 0 10px; }
+  /* the game's buttons: flat colour, a light top line, a dark outline and bottom edge */
+  button.big {
+    font: 600 19px/1 var(--pixel); color: #fff; background: var(--green);
+    border: 3px solid var(--line); border-radius: 12px; padding: 14px 22px 13px; margin: 4px 0 8px;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 4px 0 var(--line); cursor: pointer;
+  }
+  button.big:hover { filter: brightness(1.07); }
+  button.big:active { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), 0 1px 0 var(--line); }
+  button.big:disabled { background: var(--lavender); cursor: default; filter: none; transform: none; }
+  #clock { background: var(--slate); }
+  .note { font-size: 15px; color: var(--dim); }
+  .danger { background: #FFE6E3; border: 3px solid var(--red); border-radius: 12px; padding: 10px 14px; }
+  .msg { margin-top: 10px; font-weight: 700; min-height: 1.4em; }
+  .ok { color: var(--green-dark); }
+  .bad { color: #B0281A; }
+  .warn { background: #FFF3C4; border: 3px solid #E0B040; border-radius: 12px; padding: 12px 14px; margin: 0 0 22px; }
+  details { margin-top: 4px; border-top: 2px solid #DDD9CF; padding-top: 16px; }
+  summary { cursor: pointer; font: 600 19px var(--pixel); }
+  details ul { padding-left: 1.2em; }
+  details li { margin-bottom: 8px; }
+  code { background: #E6E3DA; padding: 1px 5px; border-radius: 4px; }
+  footer { max-width: 680px; margin: 0 auto; padding: 0 16px 36px; color: #A9A4B8; font-size: 15px; text-align: center; }
+  footer a { color: #fff; }
+  :focus-visible { outline: 3px solid #4094E0; outline-offset: 3px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="https://pocketjunction.com/"><img src="assets/logo-2x.png" width="168" height="64" alt="PocketJunction"></a>
+  <a class="site" href="https://pocketjunction.com/">pocketjunction.com</a>
+</header>
+<div class="intro">
+  <h1>Update your PocketJunction</h1>
+  <p class="build" id="build">Checking which version is the newest...</p>
+</div>
+<main>
+
+  <div class="warn" id="nobrowser" hidden>
+    This page needs <b>Chrome</b> or <b>Edge</b> on a computer (Windows, Mac, Linux or a Chromebook).
+    It can't work on an iPhone, an iPad or in Safari or Firefox.
+  </div>
+
+  <ol>
+    <li>
+      <h2>Plug the train in</h2>
+      <p>Connect the handheld to this computer with its USB cable. If its screen is dark, press the
+        <b>BOOT</b> button to wake it.</p>
+      <p class="note">Some cables only charge. If nothing shows up in the next step, try another cable.</p>
+    </li>
+    <li>
+      <h2>Install the new version</h2>
+      <p>Click the button, pick the handheld from the list (it's usually called
+        <b>USB JTAG/serial debug unit</b>), then click <b>Install PocketJunction</b>.</p>
+      <p class="danger">It then asks <b>"Erase device?"</b>: leave that box <b>unticked</b> and
+        click <b>Next</b>. Ticking it deletes the saved game.</p>
+      <p>Click <b>Install</b>. It takes about a minute. Don't unplug it until it says it's finished.</p>
+      <esp-web-install-button manifest="manifest.json">
+        <button class="big" slot="activate">Install the new version</button>
+        <span slot="unsupported"></span>
+        <span slot="not-allowed">This page has to be opened over https.</span>
+      </esp-web-install-button>
+      <p class="note">With the box unticked, the saved game (tickets, stickers, the diary and the
+        money box) is kept: only the game itself is changed.</p>
+    </li>
+    <li>
+      <h2>Set the clock</h2>
+      <p>The trains, the weather and the seasons follow the handheld's clock. Once the install has
+        finished and the game has started, click this and pick the handheld again.</p>
+      <button class="big" id="clock">Set the clock</button>
+      <div class="msg" id="clockmsg"></div>
+    </li>
+  </ol>
+
+  <details>
+    <summary>If it doesn't work</summary>
+    <ul>
+      <li><b>The handheld isn't in the list:</b> try another USB cable or port, and make sure the
+        screen is on (press BOOT).</li>
+      <li><b>"Failed to connect" or it stops part way:</b> unplug it, hold the <b>BOOT</b> button down
+        while you plug it back in, let go, and click Install again. The game won't show on the
+        screen in this mode: that's fine. Unplug it and plug it back in when it's finished.</li>
+      <li><b>On Windows the port is busy:</b> close anything else that might be using it, such as the
+        Arduino app, then try again.</li>
+      <li><b>A failed install:</b> nothing is broken for good. Do it again from step 1.</li>
+    </ul>
+  </details>
+</main>
+<footer>New versions are free. Your saved game stays on the handheld. <a href="https://pocketjunction.com/">Back to pocketjunction.com</a></footer>
+
+<script>
+  // Which build is on offer (from manifest.json, which the release script writes)
+  fetch("manifest.json", { cache: "no-store" })
+    .then((r) => r.json())
+    .then((m) => {
+      const b = String(m.version || "");
+      let when = "";
+      if (/^\d{10}$/.test(b)) {  // yymmddHHMM, UTC
+        const d = new Date(Date.UTC(2000 + +b.slice(0, 2), +b.slice(2, 4) - 1, +b.slice(4, 6)));
+        when = " (" + d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + ")";
+      }
+      document.getElementById("build").textContent = "The newest version is " + b + when + ".";
+    })
+    .catch(() => { document.getElementById("build").textContent = ""; });
+
+  if (!("serial" in navigator)) {
+    document.getElementById("nobrowser").hidden = false;
+    document.getElementById("clock").disabled = true;
+  }
+
+  // Setting the clock: the game listens over USB for "epoch N" (local time, in seconds since
+  // 1 January 2000) and answers "epoch ok N". It's sent a few times, in case the handheld was just
+  // starting up when the port opened.
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const msg = (text, cls) => {
+    const el = document.getElementById("clockmsg");
+    el.textContent = text;
+    el.className = "msg " + (cls || "");
+  };
+  document.getElementById("clock").addEventListener("click", async () => {
+    let port;
+    try {
+      port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    } catch (e) {
+      return msg("No handheld picked. Click the button again and choose it from the list.", "bad");
+    }
+    const btn = document.getElementById("clock");
+    btn.disabled = true;
+    let reader, writer, heard = "", build = "";
+    try {
+      await port.open({ baudRate: 115200 });
+      writer = port.writable.getWriter();
+      reader = port.readable.getReader();
+      let done = false;
+      (async () => {  // everything the handheld says, kept for the checks below
+        const dec = new TextDecoder();
+        while (!done) {
+          const { value, done: end } = await reader.read();
+          if (end) break;
+          heard += dec.decode(value);
+        }
+      })().catch(() => {});
+      const enc = new TextEncoder();
+      msg("Talking to the handheld...");
+      let ok = false;
+      for (let tries = 0; tries < 12 && !ok; tries++) {
+        const now = new Date();
+        const local = Math.floor(now.getTime() / 1000) - now.getTimezoneOffset() * 60 - 946684800;
+        await writer.write(enc.encode("ver\nepoch " + local + "\n"));
+        await sleep(800);
+        const v = heard.match(/PocketJunction build (\d+)/);
+        if (v) build = v[1];
+        ok = /epoch ok \d+/.test(heard);
+      }
+      done = true;
+      if (ok) {
+        const t = new Date().toLocaleString("en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit" });
+        msg("Done! The clock says " + t + "." + (build ? " This is version " + build + "." : ""), "ok");
+      } else {
+        msg("The handheld didn't answer. Make sure the game has started (not the BOOT mode), then try again.", "bad");
+      }
+    } catch (e) {
+      msg("Couldn't open the handheld: " + e.message + ". Close any other program using it and try again.", "bad");
+    } finally {
+      try { reader && (await reader.cancel()); } catch (e) {}
+      try { reader && reader.releaseLock(); } catch (e) {}
+      try { writer && writer.releaseLock(); } catch (e) {}
+      try { await port.close(); } catch (e) {}
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
